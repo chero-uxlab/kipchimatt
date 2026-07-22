@@ -120,7 +120,7 @@ export default function Hero({ onExploreCategory, onScrollToDeals, onScrollToBra
                 style={{ backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.4) 100%), url(${slide.image})` }}
               >
                 <div className="z-10 max-w-xl">
-                  <span className="bg-plum text-white border border-white/20 px-3.5 py-1 rounded-full text-[10px] font-black tracking-wider uppercase mb-3 inline-block shadow-sm">
+                  <span className="bg-plum text-black border border-white/20 px-3.5 py-1 rounded-full text-[10px] font-black tracking-wider uppercase mb-3 inline-block shadow-sm">
                     Featured Department
                   </span>
                   <h1 className="text-2xl sm:text-3xl md:text-4.5xl font-black tracking-tight mb-3 text-white drop-shadow-sm">

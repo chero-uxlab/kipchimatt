@@ -316,143 +316,6 @@ export default function Storefront({
           </div>
           <h4 
             onClick={() => onProductClick(p)}
-            className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-2 h-9 sm:h-10 leading-tight mb-2 group-hover:text-plum transition-colors cursor-pointer"
-          >
-            {p.name}
-          </h4>
-
-          <div className="mb-3">
-            <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-base font-extrabold text-plum">
-                {formatMoney(p.price)}
-              </span>
-              {p.originalPrice > p.price && (
-                <span className="text-[11px] text-gray-400 line-through">
-                  {formatMoney(p.originalPrice)}
-                </span>
-              )}
-            </div>
-            {p.originalPrice > p.price && (
-              <span className="text-[10px] text-plum font-extrabold block mt-0.5">
-                Save {formatMoney(p.originalPrice - p.price)} ({discount}%)
-              </span>
-            )}
-            
-            <label className="flex items-center gap-1.5 mt-2.5 cursor-pointer select-none text-[11px] font-bold text-gray-500 hover:text-plum dark:text-gray-450">
-              <input 
-                type="checkbox"
-                checked={comparedProductIds.includes(p.id)}
-                onChange={(e) => { e.stopPropagation(); onToggleCompare(p); }}
-                className="rounded border-gray-350 dark:border-gray-755 text-plum focus:ring-plum w-3.5 h-3.5 cursor-pointer"
-              />
-              <span>Compare specs</span>
-            </label>
-          </div>
-
-          <div className="mt-auto">
-            {isOutOfStock ? (
-              <div className="text-center text-[10px] font-bold text-plum bg-plum/10 py-1 rounded-md mb-2 flex items-center justify-center gap-1.5 border border-plum/20">
-                <AlertCircle className="w-3.5 h-3.5 text-plum" />
-                <span>Sold Out</span>
-              </div>
-            ) : isLowStock ? (
-              <div className="text-center text-[10px] font-bold text-plum bg-plum/5 py-1 rounded-md mb-2 border border-plum/20">
-                Only {p.stock} left in stock
-              </div>
-            ) : null}
-
-            <button 
-              onClick={() => handleAddToCartClick(p)}
-              disabled={isOutOfStock}
-              className={`w-full py-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${isOutOfStock ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : addedProductId === p.id ? 'bg-plum-dark text-white' : 'bg-plum text-white hover:bg-plum-dark'}`}
-            >
-              {addedProductId === p.id ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-white" />
-                  <span>Added</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="w-3.5 h-3.5 text-white" />
-                  <span>{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // Render secondary product card using a different styling/color combination
-  const renderSecondaryProductCard = (p: Product) => {
-    const isWished = wishlist.includes(p.id);
-    const discount = calcDiscount(p.price, p.originalPrice);
-    const isOutOfStock = p.stock <= 0;
-    const isLowStock = !isOutOfStock && p.stock <= settings.lowStockThreshold;
-
-    return (
-      <div 
-        key={p.id} 
-        className="bg-white rounded-xl overflow-hidden border border-gray-150 hover:border-plum/40 hover:shadow-2xl transition-all duration-300 flex flex-col group relative"
-      >
-        <div 
-          onClick={() => onProductClick(p)}
-          className="h-44 sm:h-48 bg-gray-50 flex items-center justify-center relative overflow-hidden cursor-pointer"
-        >
-          <img 
-            src={p.image || 'https://via.placeholder.com/400?text=Kipchimatt'} 
-            alt={p.name}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400?text=Kipchimatt';
-            }}
-          />
-          
-          {discount > 0 && (
-            <span className="absolute top-2.5 left-2.5 bg-plum text-white font-black text-[10px] px-2.5 py-1 rounded shadow-sm">
-              -{discount}%
-            </span>
-          )}
-
-          <span className="absolute top-2.5 right-2.5 bg-plum text-white font-black text-[9px] px-2.5 py-0.5 rounded uppercase tracking-wider shadow-sm border border-white/20">
-            {p.category}
-          </span>
-
-          <button 
-            onClick={(e) => { e.stopPropagation(); onToggleWishlist(p.id); }}
-            className={`absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center shadow-md cursor-pointer transition-transform duration-200 hover:scale-115 ${isWished ? 'bg-plum text-white' : 'bg-white/95 text-plum hover:bg-plum hover:text-white'}`}
-            title={isWished ? 'Remove from wishlist' : 'Save for later'}
-          >
-            <Heart className={`w-4 h-4 ${isWished ? 'fill-current' : ''}`} />
-          </button>
-        </div>
-
-        <div className="p-4 flex-1 flex flex-col">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[10px] text-plum font-black uppercase tracking-widest truncate">
-              {p.brand || 'Lifestyle'}
-            </span>
-            {p.rating && (
-              <div className="flex items-center gap-0.5 text-xs text-plum font-bold" title={`${p.rating} / 5 Customer Rating`}>
-                <div className="flex items-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((starVal) => {
-                    const isFilled = starVal <= Math.round(p.rating || 0);
-                    return (
-                      <Star 
-                        key={starVal} 
-                        className={`w-2.5 h-2.5 ${isFilled ? 'fill-plum text-plum' : 'text-gray-200'}`} 
-                      />
-                    );
-                  })}
-                </div>
-                <span className="text-[9px] text-gray-500 font-black ml-1">({p.rating})</span>
-              </div>
-            )}
-          </div>
-          <h4 
-            onClick={() => onProductClick(p)}
             className="font-black text-gray-800 text-xs sm:text-sm line-clamp-2 h-9 sm:h-10 leading-tight mb-2 group-hover:text-plum transition-colors cursor-pointer"
           >
             {p.name}
@@ -511,7 +374,7 @@ export default function Storefront({
               ) : (
                 <>
                   <ShoppingCart className="w-3.5 h-3.5 text-white" />
-                  <span>{isOutOfStock ? 'Out of Stock' : 'Add to Basket'}</span>
+                  <span>{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
                 </>
               )}
             </button>
@@ -519,6 +382,11 @@ export default function Storefront({
         </div>
       </div>
     );
+  };
+
+  // Render secondary product card using the same standard product card renderer
+  const renderSecondaryProductCard = (p: Product) => {
+    return renderProductCard(p);
   };
 
   const getSecondaryPartProducts = () => {
@@ -981,7 +849,7 @@ export default function Storefront({
               <section className="py-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-base font-extrabold text-gray-800 flex items-center gap-2">
-                    <Carrot className="w-5 h-5 text-emerald-600" />
+                    <Carrot className="w-5 h-5 text-plum fill-plum/20" />
                     <span>Fresh from the Farm</span>
                   </h2>
                   <div className="flex items-center gap-1.5">
@@ -1017,7 +885,7 @@ export default function Storefront({
               <section className="py-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-base font-extrabold text-gray-800 flex items-center gap-2">
-                    <Coffee className="w-5 h-5 text-indigo-600" />
+                    <Coffee className="w-5 h-5 text-plum" />
                     <span>Beverages</span>
                   </h2>
                   <div className="flex items-center gap-1.5">
@@ -1053,7 +921,7 @@ export default function Storefront({
               <section className="py-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-base font-extrabold text-gray-800 flex items-center gap-2">
-                    <Wine className="w-5 h-5 text-amber-800" />
+                    <Wine className="w-5 h-5 text-plum" />
                     <span>Liquor & Spirits</span>
                     <span className="text-[10px] bg-red-50 text-red-600 font-extrabold px-2 py-0.5 rounded border border-red-100 uppercase tracking-widest">
                       18+ Only
@@ -1093,7 +961,7 @@ export default function Storefront({
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
                     <h2 className="text-base font-extrabold text-gray-800 flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-amber-500 fill-amber-500 animate-pulse" />
+                      <Sparkles className="w-5 h-5 text-plum fill-plum animate-pulse" />
                       <span>Recommended For You</span>
                       {!recommendationData.isFallback && (
                         <span className="text-[9px] bg-plum text-white font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
@@ -1134,7 +1002,7 @@ export default function Storefront({
             <section className="py-6 border-t border-gray-150 mt-4" id="brands-section">
               <div className="mb-6">
                 <h2 className="text-base font-extrabold text-gray-800 flex items-center gap-2">
-                  <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+                  <Star className="w-5 h-5 text-plum fill-plum" />
                   <span>Shop by Brand</span>
                 </h2>
                 <p className="text-gray-500 text-xs mt-0.5">Explore by selecting your favorite domestic or international brand.</p>
