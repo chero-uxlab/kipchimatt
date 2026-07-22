@@ -244,6 +244,17 @@ export default function Storefront({
     setTimeout(() => setAddedProductId(null), 1200);
   };
 
+  // Helper to extract or derive product quantity/weight/unit
+  const getProductQuantity = (p: Product) => {
+    if (p.specifications) {
+      const netWeight = p.specifications['Net Weight'] || p.specifications['Weight'] || p.specifications['Volume'] || p.specifications['Pack Size'] || p.specifications['Capacity'];
+      if (netWeight) return netWeight;
+    }
+    const match = p.name.match(/(\d+(\.\d+)?\s*(kg|g|l|ml|ltr|litre|liter|grams|gm|m|cm|mm|pack|pcs|pieces|pack of \d+|\d+\s*pack))/i);
+    if (match) return match[0];
+    return '1 Unit';
+  };
+
   // Render standard product card
   const renderProductCard = (p: Product, showBadge = false) => {
     const isWished = wishlist.includes(p.id);
@@ -254,11 +265,11 @@ export default function Storefront({
     return (
       <div 
         key={p.id} 
-        className="bg-white rounded-xl overflow-hidden border border-gray-150 hover:border-plum/20 hover:shadow-xl transition-all duration-300 flex flex-col group relative"
+        className="bg-white rounded-xl overflow-hidden border border-gray-150 hover:border-plum/20 hover:shadow-xl transition-all duration-300 flex flex-col group relative h-full"
       >
         <div 
           onClick={() => onProductClick(p)}
-          className="h-44 sm:h-48 bg-gray-50 flex items-center justify-center relative overflow-hidden cursor-pointer"
+          className="h-40 sm:h-48 bg-gray-50 flex items-center justify-center relative overflow-hidden cursor-pointer"
         >
           <img 
             src={p.image || 'https://via.placeholder.com/400?text=Kipchimatt'} 
@@ -292,34 +303,34 @@ export default function Storefront({
           </button>
         </div>
 
-        <div className="p-4 flex-1 flex flex-col">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[10px] text-plum font-black uppercase tracking-widest truncate">
-              {p.brand || 'Kipchimatt'}
-            </span>
-            {p.rating && (
-              <div className="flex items-center gap-0.5 text-xs text-plum font-bold" title={`${p.rating} / 5 Customer Rating`}>
-                <div className="flex items-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((starVal) => {
-                    const isFilled = starVal <= Math.round(p.rating || 0);
-                    return (
-                      <Star 
-                        key={starVal} 
-                        className={`w-2.5 h-2.5 ${isFilled ? 'fill-plum text-plum' : 'text-gray-200'}`} 
-                      />
-                    );
-                  })}
-                </div>
-                <span className="text-[9px] text-gray-500 font-black ml-1">({p.rating})</span>
-              </div>
-            )}
-          </div>
+        <div className="p-3.5 sm:p-4 flex-1 flex flex-col">
+          {/* Product Name First */}
           <h4 
             onClick={() => onProductClick(p)}
-            className="font-black text-gray-800 text-xs sm:text-sm line-clamp-2 h-9 sm:h-10 leading-tight mb-2 group-hover:text-plum transition-colors cursor-pointer"
+            className="font-black text-gray-800 text-xs sm:text-sm line-clamp-2 h-9 sm:h-10 leading-tight mb-1.5 group-hover:text-plum transition-colors cursor-pointer"
           >
             {p.name}
           </h4>
+
+          {/* Quantity & Brand directly below name */}
+          <div className="flex items-center justify-between gap-1.5 mb-2.5 flex-wrap sm:flex-nowrap">
+            <span className="inline-flex items-center gap-1 bg-plum/5 text-plum font-extrabold text-[10px] sm:text-[11px] px-2 py-0.5 rounded border border-plum/15">
+              <span className="text-[9px] uppercase tracking-wider text-plum/70 font-bold">Qty:</span>
+              <span className="font-black">{getProductQuantity(p)}</span>
+            </span>
+
+            <div className="flex items-center gap-1 min-w-0">
+              <span className="text-[10px] text-plum font-black uppercase tracking-wider truncate">
+                {p.brand || 'Kipchimatt'}
+              </span>
+              {p.rating && (
+                <div className="flex items-center gap-0.5 text-xs text-amber-500 font-bold flex-shrink-0" title={`${p.rating} / 5 Customer Rating`}>
+                  <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                  <span className="text-[9px] text-gray-500 font-black">({p.rating})</span>
+                </div>
+              )}
+            </div>
+          </div>
 
           <div className="mb-3">
             <div className="flex items-baseline gap-1.5 flex-wrap">
@@ -802,7 +813,7 @@ export default function Storefront({
                   className="flex gap-4 overflow-x-auto pb-4 scroll-smooth scrollbar-none snap-x snap-mandatory"
                 >
                   {deals.slice(0, 10).map(p => (
-                    <div key={p.id} className="min-w-[210px] max-w-[210px] snap-start">
+                    <div key={p.id} className="min-w-[165px] sm:min-w-[210px] max-w-[165px] sm:max-w-[210px] snap-start">
                       {renderProductCard(p, true)}
                     </div>
                   ))}
@@ -872,7 +883,7 @@ export default function Storefront({
                   className="flex gap-4 overflow-x-auto pb-4 scroll-smooth scrollbar-none snap-x snap-mandatory"
                 >
                   {fresh.slice(0, 8).map(p => (
-                    <div key={p.id} className="min-w-[210px] max-w-[210px] snap-start">
+                    <div key={p.id} className="min-w-[165px] sm:min-w-[210px] max-w-[165px] sm:max-w-[210px] snap-start">
                       {renderProductCard(p)}
                     </div>
                   ))}
@@ -908,7 +919,7 @@ export default function Storefront({
                   className="flex gap-4 overflow-x-auto pb-4 scroll-smooth scrollbar-none snap-x snap-mandatory"
                 >
                   {beverages.slice(0, 8).map(p => (
-                    <div key={p.id} className="min-w-[210px] max-w-[210px] snap-start">
+                    <div key={p.id} className="min-w-[165px] sm:min-w-[210px] max-w-[165px] sm:max-w-[210px] snap-start">
                       {renderProductCard(p)}
                     </div>
                   ))}
@@ -947,7 +958,7 @@ export default function Storefront({
                   className="flex gap-4 overflow-x-auto pb-4 scroll-smooth scrollbar-none snap-x snap-mandatory"
                 >
                   {liquor.slice(0, 8).map(p => (
-                    <div key={p.id} className="min-w-[210px] max-w-[210px] snap-start">
+                    <div key={p.id} className="min-w-[165px] sm:min-w-[210px] max-w-[165px] sm:max-w-[210px] snap-start">
                       {renderProductCard(p)}
                     </div>
                   ))}
